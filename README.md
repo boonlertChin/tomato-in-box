@@ -1,0 +1,38 @@
+# Samathi Clock
+
+นาฬิกาและตัวจับเวลาสำหรับการปฏิบัติสมาธิ (PWA — ติดตั้งและใช้งานได้แบบออฟไลน์)
+
+## โครงสร้างโปรเจกต์
+
+```
+.
+├── index.html              # หน้า HTML หลัก + meta สำหรับ PWA
+├── vite.config.js          # ตั้งค่า Vite + vite-plugin-pwa (service worker, manifest)
+├── public/                 # ไอคอน PWA (192/512/maskable/apple-touch) + favicon
+└── src/
+    ├── main.jsx            # entry point ของ React
+    ├── App.jsx             # หน้าจอหลัก (SamathiClock)
+    ├── components/
+    │   └── AnalogClock.jsx # นาฬิกาอนาล็อก SVG
+    └── lib/
+        ├── constants.js    # MODES, STORAGE_KEY
+        ├── format.js       # formatTime()
+        ├── audio.js        # เสียงแจ้งเตือน (Web Audio API)
+        └── storage.js      # โหลด/บันทึก localStorage
+```
+
+## คำสั่ง
+
+```bash
+npm install      # ติดตั้ง dependencies
+npm run dev      # เปิด dev server (http://localhost:5173)
+npm run build    # build production ลงโฟลเดอร์ dist/
+npm run preview  # เปิด production build เพื่อทดสอบ PWA/service worker
+```
+
+## สำหรับ AI agent / ผู้ร่วมพัฒนา
+
+- [CLAUDE.md](CLAUDE.md) — คู่มือหลัก: คำสั่ง, convention, ข้อห้าม (agent อ่านอัตโนมัติ)
+- [AGENTS.md](AGENTS.md) — จุดเข้ามาตรฐานสำหรับ agent ข้าม tool
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — สถาปัตยกรรมและ data flow
+- [docs/TASKS.md](docs/TASKS.md) — กระดานงาน (ดูก่อนเริ่มเพื่อกันแก้ไฟล์ชนกัน)
