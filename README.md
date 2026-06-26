@@ -1,38 +1,43 @@
-# Samathi Clock
+# Tomato (tomato-in-box)
 
-นาฬิกาและตัวจับเวลาสำหรับการปฏิบัติสมาธิ (PWA — ติดตั้งและใช้งานได้แบบออฟไลน์)
+Monorepo ของโปรเจกต์ **Tomato** — แอปตัวจริงที่กำลังพัฒนา โดยมี **Samathi Clock** เป็นต้นแบบอ้างอิง
 
-## โครงสร้างโปรเจกต์
+## โครงสร้าง
 
 ```
 .
-├── index.html              # หน้า HTML หลัก + meta สำหรับ PWA
-├── vite.config.js          # ตั้งค่า Vite + vite-plugin-pwa (service worker, manifest)
-├── public/                 # ไอคอน PWA (192/512/maskable/apple-touch) + favicon
-└── src/
-    ├── main.jsx            # entry point ของ React
-    ├── App.jsx             # หน้าจอหลัก (SamathiClock)
-    ├── components/
-    │   └── AnalogClock.jsx # นาฬิกาอนาล็อก SVG
-    └── lib/
-        ├── constants.js    # MODES, STORAGE_KEY
-        ├── format.js       # formatTime()
-        ├── audio.js        # เสียงแจ้งเตือน (Web Audio API)
-        └── storage.js      # โหลด/บันทึก localStorage
+├── tomato/                 # ⭐ แอปตัวจริง "Tomato" (อยู่ระหว่างวางโครง)
+│   └── README.md           #    โครงสร้างที่วางแผนไว้
+│
+├── referent/               # 📌 ต้นแบบอ้างอิง: Samathi Clock (PWA React+Vite, รันได้จริง)
+│   ├── src/                #    App.jsx, components/, lib/
+│   ├── public/             #    ไอคอน PWA
+│   ├── vite.config.js
+│   ├── package.json
+│   └── docs/               #    ARCHITECTURE.md, TASKS.md ของต้นแบบ
+│
+├── docs/                   # 📄 เอกสารระดับโปรเจกต์ (ของ Tomato)
+│   ├── design/             #    เอกสารการออกแบบ (product, ux, ui, adr)
+│   └── testing/            #    เอกสารการทดสอบ (strategy, test-plans, reports)
+│
+├── CLAUDE.md               # คู่มือหลักสำหรับ AI agent (อ่านอัตโนมัติ)
+└── AGENTS.md               # จุดเข้ามาตรฐานข้าม tool → ชี้มาที่ CLAUDE.md
 ```
 
-## คำสั่ง
+## เริ่มต้น
+
+แอป `tomato/` ยังเป็นโครงเปล่า — ระหว่างนี้รันต้นแบบเพื่อดูพฤติกรรมที่อ้างอิงได้:
 
 ```bash
-npm install      # ติดตั้ง dependencies
-npm run dev      # เปิด dev server (http://localhost:5173)
-npm run build    # build production ลงโฟลเดอร์ dist/
-npm run preview  # เปิด production build เพื่อทดสอบ PWA/service worker
+cd referent
+npm install
+npm run dev       # http://localhost:5173
+npm run preview   # ทดสอบ PWA/offline
 ```
 
-## สำหรับ AI agent / ผู้ร่วมพัฒนา
+## เอกสาร
 
-- [CLAUDE.md](CLAUDE.md) — คู่มือหลัก: คำสั่ง, convention, ข้อห้าม (agent อ่านอัตโนมัติ)
-- [AGENTS.md](AGENTS.md) — จุดเข้ามาตรฐานสำหรับ agent ข้าม tool
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — สถาปัตยกรรมและ data flow
-- [docs/TASKS.md](docs/TASKS.md) — กระดานงาน (ดูก่อนเริ่มเพื่อกันแก้ไฟล์ชนกัน)
+- การออกแบบ Tomato → [docs/design/](docs/design/)
+- การทดสอบ Tomato → [docs/testing/](docs/testing/)
+- สถาปัตยกรรมต้นแบบ → [referent/docs/ARCHITECTURE.md](referent/docs/ARCHITECTURE.md)
+- คู่มือสำหรับผู้ร่วมพัฒนา/agent → [CLAUDE.md](CLAUDE.md)

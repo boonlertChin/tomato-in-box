@@ -2,72 +2,57 @@
 
 คู่มือสำหรับ AI agent ที่ทำงานบน repo นี้ อ่านไฟล์นี้ก่อนเริ่มงานทุกครั้ง
 
-## ภาพรวมโปรเจกต์
+## ภาพรวม repo
 
-**Samathi Clock** — นาฬิกาและตัวจับเวลาสำหรับการปฏิบัติสมาธิ (ภาษาไทย)
-เป็น **PWA** ที่ติดตั้งและทำงานแบบ **offline** ได้ ออกแบบเป็น mobile layout ธีมมืด (กว้างสุด 480px)
+Monorepo ของโปรเจกต์ **Tomato**:
 
-- Frontend: React 18 (ไม่มี backend, ข้อมูลทั้งหมดเก็บใน `localStorage`)
-- Build: Vite 5 + `vite-plugin-pwa` (service worker + manifest)
-- ไม่มี TypeScript, ไม่มี CSS framework — ใช้ inline style
-
-## คำสั่ง
-
-```bash
-npm install      # ติดตั้ง dependencies
-npm run dev      # dev server  -> http://localhost:5173
-npm run build    # build production -> dist/
-npm run preview  # ทดสอบ production build (ต้องใช้ตัวนี้ทดสอบ service worker/offline)
-```
-
-> ทดสอบฟีเจอร์ PWA/offline ด้วย `npm run preview` เท่านั้น — service worker ทำงานเต็มที่บน production build
+- **`tomato/`** — ⭐ แอปตัวจริงที่กำลังพัฒนา (ตอนนี้ยังเป็นโครงเปล่า รอ scaffold)
+- **`referent/`** — 📌 ต้นแบบอ้างอิง **Samathi Clock** (PWA React+Vite รันได้จริง) ใช้เป็นแบบด้าน UI/interaction/แนวทาง offline — **ปกติไม่ต้องแก้** นอกจากได้รับมอบหมายชัดเจน
+- **`docs/`** — เอกสารระดับโปรเจกต์ของ Tomato: `design/` (ออกแบบ) และ `testing/` (ทดสอบ)
 
 ## โครงสร้าง
 
 ```
-index.html              # HTML + meta PWA (theme-color, apple-touch-icon, ฟอนต์ Sarabun)
-vite.config.js          # Vite + VitePWA config (manifest, workbox, runtime cache ฟอนต์)
-public/                 # ไอคอน PWA (192/512/maskable/apple-touch) + favicon.svg
-src/
-  main.jsx              # entry point — mount <SamathiClock/>
-  App.jsx               # หน้าจอหลัก: state ของ timer/stats, layout ทั้งหมด
-  components/
-    AnalogClock.jsx     # นาฬิกาอนาล็อก SVG (รับ prop `date`)
-  lib/
-    constants.js        # MODES (โหมดสมาธิ), STORAGE_KEY
-    format.js           # formatTime() — วินาที -> mm:ss / h:mm:ss
-    audio.js            # playBeep, playDone (Web Audio API, ไม่มีไฟล์เสียง)
-    storage.js          # loadStored, saveStored (localStorage)
+tomato/        # แอปจริง (ดู tomato/README.md สำหรับโครงที่วางแผนไว้)
+referent/      # ต้นแบบ Samathi Clock
+  src/         #   App.jsx, components/AnalogClock.jsx, lib/{constants,format,audio,storage}
+  public/      #   ไอคอน PWA
+  docs/        #   ARCHITECTURE.md, TASKS.md (ของต้นแบบ)
 docs/
-  ARCHITECTURE.md       # รายละเอียดสถาปัตยกรรม + data flow
-  TASKS.md              # งานที่รอทำ + ไฟล์ที่แต่ละงานแตะ (ดูก่อนเริ่มงานเสมอ)
+  design/      # เอกสารการออกแบบ Tomato
+  testing/     # เอกสารการทดสอบ Tomato
 ```
 
-## Convention
+## คำสั่ง
 
-- **โค้ดเป็นภาษาอังกฤษ, ข้อความ UI/คอมเมนต์เป็นภาษาไทย** (ทำตามของเดิม)
-- inline style แบบ object เท่านั้น (อย่าเพิ่ง introduce CSS file/framework โดยไม่ถาม)
-- logic ที่ไม่ใช่ UI ให้แยกไป `src/lib/` ; คอมโพเนนต์ย่อยไป `src/components/`
-- ข้อมูลผู้ใช้ทุกอย่างต้องผ่าน `lib/storage.js` (อย่าเรียก `localStorage` ตรงๆ ในคอมโพเนนต์)
-- สีหลัก: พื้นหลัง `#1a1a1a` / header `#263238` / ปุ่มหลัก `#2196F3` / เน้น `#e53935`
+ทำงานในโฟลเดอร์ย่อยของแต่ละแอป (แต่ละตัวมี package.json ของตัวเอง):
 
-## ข้อห้าม / ข้อควรระวัง
+```bash
+cd referent      # หรือ cd tomato เมื่อ scaffold แล้ว
+npm install
+npm run dev      # dev server
+npm run build    # build production -> dist/
+npm run preview  # ทดสอบ PWA/service worker (ใช้ตัวนี้ทดสอบ offline)
+```
 
-- **อย่าแก้** `dist/` หรือ `dev-dist/` (ไฟล์ generate — แก้ที่ source แล้ว build ใหม่)
-- อย่าลบ/เปลี่ยน `STORAGE_KEY` โดยไม่มี migration — ข้อมูล user เดิมจะหาย
-- ถ้าเพิ่มไฟล์ asset ใหม่ที่ต้องใช้ offline ตรวจว่า `workbox.globPatterns` ใน vite.config.js ครอบคลุม
-- รักษาให้ทุกอย่างทำงานได้แบบ offline (อย่าเพิ่ม dependency ที่ต้องเรียก network ตอน runtime)
+> ทดสอบฟีเจอร์ PWA/offline ด้วย `npm run preview` เท่านั้น — service worker ทำงานเต็มที่บน production build
+
+## Convention (ใช้ทั้ง referent และ tomato)
+
+- **โค้ด/identifier เป็นภาษาอังกฤษ, ข้อความ UI/คอมเมนต์เป็นภาษาไทย**
+- **Offline-first**: ห้ามเพิ่ม runtime dependency ที่ต้องเรียก network
+- **ไม่มี backend**: ข้อมูล user เก็บใน localStorage ผ่าน helper เท่านั้น (อย่าเรียก `localStorage` ตรงๆ ในคอมโพเนนต์)
+- **แยก concern**: UI ใน `components/`/`features/`, logic ที่ไม่ใช่ UI ใน `lib/`, สถานะที่ใช้ซ้ำใน `hooks/`
+- อย่าแก้ `dist/` หรือ `dev-dist/` (ไฟล์ generate)
 
 ## การทำงานพร้อมกันหลาย agent
 
-1. ดู [docs/TASKS.md](docs/TASKS.md) ก่อนเริ่ม — เลือกงานที่ยังว่าง, เช็คคอลัมน์ "ไฟล์ที่แตะ" ว่าไม่ชนกับงานที่กำลังทำอยู่
-2. ทำงานบน git branch แยกต่อ 1 งาน (เช่น `feat/sleep-alert`)
-3. หนึ่งงาน = พยายามอยู่ในไฟล์/โมดูลเดียวให้มากที่สุด เพื่อลด merge conflict
-4. แก้ TASKS.md อัปเดตสถานะงานของตัวเองเมื่อเริ่ม/เสร็จ
+1. งานออกแบบ → เขียนใน `docs/design/` ; งานทดสอบ → `docs/testing/` ; โค้ดแอป → `tomato/`
+2. ทำงานบน git branch แยกต่อ 1 งาน (เช่น `feat/...`, `docs/...`)
+3. หนึ่งงานพยายามอยู่ในไฟล์/โมดูล/โฟลเดอร์เดียว เพื่อลด merge conflict
+4. **อย่าแตะ `referent/`** เว้นแต่ได้รับมอบหมายชัดเจน — เป็นต้นแบบที่ freeze ไว้
 
-## งานที่ค้างอยู่ (รู้ไว้)
+## git
 
-- ปุ่ม "เตือนหลับ" (`toggleSleepAlert` ใน App.jsx) ยัง toggle state เฉยๆ ไม่มี logic จริง
-- timer ใช้ `setInterval` 1 วิ — เวลาจะเพี้ยนถ้าสลับแท็บ/พักจอ (ควรคำนวณจาก timestamp)
-- ป้าย "revision" ใน header ดูเป็น placeholder
-- เมนู ☰ ยังไม่มีฟังก์ชัน
+- remote: `git@github.com:boonlertChin/tomato-in-box.git`
+- default working branch ปัจจุบัน: `develop`
