@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Pomodoro Timer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #000;
+    font-family: 'IBM Plex Sans Thai', sans-serif;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  button {
+    -webkit-tap-highlight-color: transparent;
+    font-family: inherit;
+    cursor: pointer;
+    outline: none;
+  }
+  button:active { opacity: 0.7; }
+
+  .phone {
+    width: 390px;
+    max-width: 100vw;
+    height: 844px;
+    max-height: 100vh;
+    background: #000;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  @media (max-height: 844px) {
+    .phone { border-radius: 0; }
+  }
+  @media (min-height: 845px) {
+    .phone { border-radius: 42px; box-shadow: 0 26px 70px rgba(0,0,0,.55); }
+  }
+
+  .header {
+    height: 60px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 26px;
+  }
+  .header-title {
+    font: 500 14px 'IBM Plex Sans Thai', sans-serif;
+    color: #8a8a8a;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+  }
+  .header-menu {
+    font-size: 18px;
+    line-height: 1;
+    color: #6a6a6a;
+    background: transparent;
+    border: none;
+  }
+
+  .ring-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring-wrap {
+    position: relative;
+    width: 310px;
+    height: 310px;
+  }
+  .ring-wrap svg { display: block; }
+  .ring-bg {
+    fill: none;
+    stroke: rgba(255,255,255,0.07);
+    stroke-width: 3;
+  }
+  .ring-progress {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear;
+  }
+  .ring-progress.work {
+    stroke: #f5f5f5;
+    filter: drop-shadow(0 0 6px rgba(255,255,255,.4));
+  }
+  .ring-progress.break {
+    stroke: #8fe6bd;
+    filter: drop-shadow(0 0 6px rgba(143,230,189,.4));
+  }
+
+  .ring-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  .phase-label {
+    font: 400 12px 'IBM Plex Sans Thai', sans-serif;
+    color: #7a7a7a;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+  }
+  .timer-display {
+    font: 300 72px/1 'IBM Plex Mono', monospace;
+    color: #fafafa;
+    letter-spacing: .01em;
+  }
+  .dots {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.14);
+    transition: background .3s;
+  }
+  .dot.on { background: #fafafa; }
+
+  .controls {
+    flex: none;
+    padding: 0 24px 42px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .btn-main {
+    height: 58px;
+    border: 1px solid rgba(255,255,255,.85);
+    border-radius: 30px;
+    background: transparent;
+    color: #fff;
+    font: 500 17px 'IBM Plex Sans Thai', sans-serif;
+    letter-spacing: .03em;
+  }
+  .btn-row {
+    display: flex;
+    gap: 12px;
+  }
+  .btn-sub {
+    flex: 1;
+    height: 46px;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 23px;
+    background: transparent;
+    color: #c8c8c8;
+    font: 400 13px 'IBM Plex Sans Thai', sans-serif;
+    letter-spacing: .02em;
+  }
+  .btn-sleep {
+    width: 100%;
+  }
+  .btn-sleep.on {
+    border-color: rgba(143,230,189,.6);
+    color: #8fe6bd;
+  }
+
+  /* stats panel — bottom sheet */
+  .stats-panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #0e0e0e;
+    border-top: 1px solid rgba(255,255,255,.08);
+    border-radius: 24px 24px 0 0;
+    padding: 22px 24px 40px;
+    transform: translateY(100%);
+    transition: transform .32s cubic-bezier(.4,0,.2,1);
+    box-shadow: 0 -18px 50px rgba(0,0,0,.6);
+  }
+  .stats-panel.open { transform: translateY(0); }
+  .stats-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+  }
+  .stats-title {
+    font: 500 13px 'IBM Plex Sans Thai', sans-serif;
+    color: #9a9a9a;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+  }
+  .stats-close {
+    background: transparent;
+    border: none;
+    color: #6a6a6a;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .stats-grid {
+    display: flex;
+    gap: 14px;
+  }
+  .stat {
+    flex: 1;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 16px;
+    padding: 18px 16px;
+    text-align: center;
+  }
+  .stat-num {
+    font: 400 34px/1 'IBM Plex Mono', monospace;
+    color: #fafafa;
+  }
+  .stat-label {
+    margin-top: 8px;
+    font: 400 12px 'IBM Plex Sans Thai', sans-serif;
+    color: #7a7a7a;
+    letter-spacing: .06em;
+  }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="header">
+      <div class="header-title">Tomato</div>
+      <button class="header-menu" aria-label="menu">&#9776;</button>
+    </div>
+
+    <div class="ring-area">
+      <div class="ring-wrap">
+        <svg width="310" height="310" viewBox="0 0 310 310">
+          <circle class="ring-bg" cx="155" cy="155" r="151" pathLength="1000"></circle>
+          <circle id="ring" class="ring-progress work" cx="155" cy="155" r="151"
+                  pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="0"
+                  transform="rotate(-90 155 155)"></circle>
+        </svg>
+        <div class="ring-content">
+          <div class="phase-label" id="phase">ทำงาน · Focus</div>
+          <div class="timer-display" id="time">25:00</div>
+          <div class="dots">
+            <span class="dot" id="dot0"></span>
+            <span class="dot" id="dot1"></span>
+            <span class="dot" id="dot2"></span>
+            <span class="dot" id="dot3"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-main" id="btnToggle">เริ่ม · Start</button>
+      <div class="btn-row">
+        <button class="btn-sub" id="btnReset">รีเซ็ต</button>
+        <button class="btn-sub" id="btnSound">ทดสอบเสียง</button>
+        <button class="btn-sub" id="btnStats">สถิติ</button>
+      </div>
+      <button class="btn-sub btn-sleep" id="btnSleep">เตือนหลับ · ปิด</button>
+    </div>
+
+    <div class="stats-panel" id="statsPanel">
+      <div class="stats-head">
+        <div class="stats-title">สถิติวันนี้</div>
+        <button class="stats-close" id="btnCloseStats" aria-label="close">&times;</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="stat-num" id="statSessions">0</div>
+          <div class="stat-label">เซสชัน</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="statMinutes">0</div>
+          <div class="stat-label">นาที</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  const WORK = 25 * 60;          // โฟกัส 25 นาที
+  const BREAK = 5 * 60;          // พักสั้น 5 นาที
+  const SLEEP_INTERVAL = 5 * 60; // เตือนหลับทุก 5 นาที
+  let left = WORK;
+
+  let running = false;
+  let phase = 'work';
+  let cycle = 0;
+  let focusDone = 0;
+  let sleepOn = false;
+  let sleepTick = 0;
+  let statsOpen = false;
+  let ac = null;
+  let iv = null;
+
+  const ring = document.getElementById('ring');
+  const elPhase = document.getElementById('phase');
+  const elTime = document.getElementById('time');
+  const btnToggle = document.getElementById('btnToggle');
+  const btnReset = document.getElementById('btnReset');
+  const btnSound = document.getElementById('btnSound');
+  const btnStats = document.getElementById('btnStats');
+  const btnSleep = document.getElementById('btnSleep');
+  const btnCloseStats = document.getElementById('btnCloseStats');
+  const statsPanel = document.getElementById('statsPanel');
+  const statSessions = document.getElementById('statSessions');
+  const statMinutes = document.getElementById('statMinutes');
+  const dots = [
+    document.getElementById('dot0'),
+    document.getElementById('dot1'),
+    document.getElementById('dot2'),
+    document.getElementById('dot3')
+  ];
+
+  function fmt(s) {
+    var m = Math.floor(s / 60), ss = s % 60;
+    return String(m).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+  }
+
+  function durFor(ph) { return ph === 'work' ? WORK : BREAK; }
+
+  function ensureAudio() {
+    if (!ac) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ac = new AC();
+    }
+    if (ac && ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+
+  function beep() {
+    try {
+      var a = ensureAudio();
+      if (!a) return;
+      [660, 880].forEach(function (f, i) {
+        var o = a.createOscillator(), g = a.createGain();
+        var t0 = a.currentTime + i * 0.22;
+        o.frequency.value = f;
+        o.type = 'sine';
+        o.connect(g); g.connect(a.destination);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.32, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.2);
+        o.start(t0); o.stop(t0 + 0.22);
+      });
+    } catch (e) {}
+  }
+
+  function chime() {
+    try {
+      var a = ensureAudio();
+      if (!a) return;
+      [523, 523, 392].forEach(function (f, i) {
+        var o = a.createOscillator(), g = a.createGain();
+        var t0 = a.currentTime + i * 0.3;
+        o.frequency.value = f;
+        o.type = 'triangle';
+        o.connect(g); g.connect(a.destination);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.28, t0 + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.28);
+        o.start(t0); o.stop(t0 + 0.3);
+      });
+    } catch (e) {}
+  }
+
+  function render() {
+    var total = durFor(phase);
+    var pct = left / total;
+    var offset = 1000 * (1 - pct);
+
+    ring.setAttribute('stroke-dashoffset', offset);
+    ring.classList.toggle('work', phase === 'work');
+    ring.classList.toggle('break', phase !== 'work');
+
+    elPhase.textContent = phase === 'work' ? 'ทำงาน · Focus' : 'พักสั้น · Break';
+    elTime.textContent = fmt(left);
+
+    var full = left === total && !running && cycle === 0 && focusDone === 0;
+    btnToggle.textContent = running
+      ? 'พัก · Pause'
+      : (full ? 'เริ่ม · Start' : 'เล่นต่อ · Resume');
+
+    var n = (cycle % 4 === 0 && cycle > 0) ? 4 : (cycle % 4);
+    dots.forEach(function (d, i) {
+      d.classList.toggle('on', i < n);
+    });
+
+    statSessions.textContent = focusDone;
+    statMinutes.textContent = focusDone * 25;
+
+    btnSleep.textContent = 'เตือนหลับ · ' + (sleepOn ? 'เปิด (ทุก 5 นาที)' : 'ปิด');
+    btnSleep.classList.toggle('on', sleepOn);
+  }
+
+  function tick() {
+    if (sleepOn) {
+      sleepTick++;
+      if (sleepTick >= SLEEP_INTERVAL) {
+        sleepTick = 0;
+        chime();
+      }
+    }
+
+    if (!running) return;
+
+    left--;
+    if (left <= 0) {
+      beep();
+      if (phase === 'work') {
+        phase = 'break';
+        left = BREAK;
+        cycle++;
+        focusDone++;
+      } else {
+        phase = 'work';
+        left = WORK;
+      }
+    }
+    render();
+  }
+
+  btnToggle.addEventListener('click', function () {
+    ensureAudio();
+    running = !running;
+    render();
+  });
+
+  btnReset.addEventListener('click', function () {
+    left = durFor(phase);
+    running = false;
+    render();
+  });
+
+  btnSound.addEventListener('click', function () {
+    ensureAudio();
+    beep();
+  });
+
+  btnStats.addEventListener('click', function () {
+    statsOpen = !statsOpen;
+    statsPanel.classList.toggle('open', statsOpen);
+  });
+
+  btnCloseStats.addEventListener('click', function () {
+    statsOpen = false;
+    statsPanel.classList.remove('open');
+  });
+
+  btnSleep.addEventListener('click', function () {
+    ensureAudio();
+    sleepOn = !sleepOn;
+    sleepTick = 0;
+    render();
+  });
+
+  render();
+  iv = setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
