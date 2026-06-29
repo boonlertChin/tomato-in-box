@@ -19,6 +19,13 @@ export function tagColors(tag) {
   return TAG_COLORS[tag] || TAG_COLORS.BREAK;
 }
 
+// ตัวเลือกแท็กตอนสร้างงานใหม่ (พร้อมคำอธิบายภาษาไทย)
+export const TAG_OPTIONS = [
+  { tag: "DEEP", label: "งานลึก" },
+  { tag: "ADMIN", label: "งานจิปาถะ" },
+  { tag: "BREAK", label: "พัก" },
+];
+
 // รายการ TO-DO ตั้งต้น (ใช้เมื่อยังไม่มีข้อมูลใน localStorage)
 export const DEFAULT_TODOS = [
   { id: "t1", title: "Coding: โค้ด Core Logic", tag: "DEEP" },

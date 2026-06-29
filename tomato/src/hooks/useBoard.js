@@ -129,6 +129,21 @@ export function useBoard() {
     [moveTask]
   );
 
+  // ---- เพิ่มงานใหม่ลงรายการ TO-DO ----
+  const addTodo = useCallback((title, tag) => {
+    const text = (title || "").trim();
+    if (!text) return;
+    setBoard((b) => {
+      const id = "u" + Date.now() + Math.floor(Math.random() * 1000);
+      return { ...b, todos: [...b.todos, { id, title: text, tag }] };
+    });
+  }, []);
+
+  // ---- ลบงานออกจากรายการ TO-DO ถาวร (กรณีไม่ทำแล้ว) ----
+  const deleteTodo = useCallback((id) => {
+    setBoard((b) => ({ ...b, todos: b.todos.filter((t) => t.id !== id) }));
+  }, []);
+
   // ---- เพิ่ม slot ----
   const addSlot = useCallback(() => {
     setBoard((b) => {
@@ -180,6 +195,8 @@ export function useBoard() {
     toggleAssign,
     assignTo,
     removeTask,
+    addTodo,
+    deleteTodo,
     // slots
     addSlot,
     startEdit,

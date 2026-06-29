@@ -1,11 +1,14 @@
 // แผง TO-DO ด้านซ้าย — การ์ดงานที่ลากไปวางใน slot ได้ หรือกดปุ่มเพื่อเลือก slot
+import { useState } from "react";
 import TagBadge from "../../components/TagBadge.jsx";
 import { AssignIcon } from "../../components/icons.jsx";
 import { slotLabel } from "../../lib/format.js";
+import NewTodoModal from "./NewTodoModal.jsx";
 
 export default function TodoPanel({ board }) {
   const { todos, slots, assignId, TODO_TARGET } = board;
   const options = slots.map((sl) => ({ id: sl.id, label: slotLabel(sl) }));
+  const [adding, setAdding] = useState(false);
 
   return (
     <div
@@ -23,8 +26,31 @@ export default function TodoPanel({ board }) {
         gap: 14,
       }}
     >
-      <div style={{ font: "600 15px 'IBM Plex Sans Thai',sans-serif", color: "#aebfc6", padding: "0 4px" }}>
-        รายการ TO-DO <span style={{ color: "#6b7d85", fontWeight: 400 }}>(ลากไปวาง)</span>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "0 4px" }}>
+        <div style={{ font: "600 15px 'IBM Plex Sans Thai',sans-serif", color: "#aebfc6" }}>
+          รายการ TO-DO <span style={{ color: "#6b7d85", fontWeight: 400 }}>(ลากไปวาง)</span>
+        </div>
+        <button
+          onClick={() => setAdding(true)}
+          title="เพิ่มงานใหม่"
+          style={{
+            flex: "none",
+            border: "1px solid rgba(94,234,212,.4)",
+            background: "rgba(45,212,191,.08)",
+            color: "#5eead4",
+            width: 30,
+            height: 30,
+            borderRadius: 9,
+            cursor: "pointer",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            font: "300 22px/1 'IBM Plex Sans Thai',sans-serif",
+            padding: 0,
+          }}
+        >
+          +
+        </button>
       </div>
 
       {todos.map((item) => (
@@ -72,6 +98,27 @@ export default function TodoPanel({ board }) {
               >
                 <AssignIcon />
               </button>
+              <button
+                onClick={() => board.deleteTodo(item.id)}
+                title="ลบงานนี้ (ไม่ทำแล้ว)"
+                style={{
+                  flex: "none",
+                  border: "1px solid rgba(251,90,106,.35)",
+                  background: "rgba(251,90,106,.08)",
+                  color: "#fb6f7c",
+                  width: 28,
+                  height: 28,
+                  borderRadius: 8,
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  font: "400 18px/1 'IBM Plex Sans Thai',sans-serif",
+                  padding: 0,
+                }}
+              >
+                ×
+              </button>
             </div>
           </div>
 
@@ -115,6 +162,10 @@ export default function TodoPanel({ board }) {
           )}
         </div>
       ))}
+
+      {adding && (
+        <NewTodoModal onClose={() => setAdding(false)} onCreate={board.addTodo} />
+      )}
     </div>
   );
 }
