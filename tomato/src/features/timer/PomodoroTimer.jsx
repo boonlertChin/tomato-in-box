@@ -94,6 +94,8 @@ export default function PomodoroTimer({ pomodoro }) {
   const stroke = phase === "work" ? "#f5f5f5" : "#8fe6bd";
   const n = cycle % 4 === 0 && cycle > 0 ? 4 : cycle % 4;
   const dots = [0, 1, 2, 3].map((d) => (d < n ? "#fafafa" : DOT_OFF));
+  // พื้นหลังตอนพัก ใช้โทนเขียวเข้มที่ผ่อนคลาย, ตอนทำงานใช้สีดำเดิม
+  const panelBg = phase === "work" ? "#000" : "#06140d";
 
   return (
     <div
@@ -114,7 +116,8 @@ export default function PomodoroTimer({ pomodoro }) {
           maxWidth: "100vw",
           height: 760,
           maxHeight: "100vh",
-          background: "#000",
+          background: panelBg,
+          transition: "background .4s ease",
           borderRadius: 42,
           boxShadow: "0 30px 80px rgba(0,0,0,.6)",
           overflow: "hidden",
